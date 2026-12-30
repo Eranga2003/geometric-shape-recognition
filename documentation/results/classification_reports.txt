@@ -1,0 +1,27 @@
+LightGBM
+              precision    recall  f1-score   support
+
+      circle     1.0000    1.0000    1.0000       100
+    triangle     1.0000    1.0000    1.0000       100
+      square     1.0000    1.0000    1.0000       100
+    pentagon     1.0000    0.9900    0.9950       100
+     hexagon     0.9901    1.0000    0.9950       100
+        star     1.0000    1.0000    1.0000       100
+
+    accuracy                         0.9983       600
+   macro avg     0.9983    0.9983    0.9983       600
+weighted avg     0.9983    0.9983    0.9983       600
+
+Decision Tree
+              precision    recall  f1-score   support
+
+      circle     1.0000    1.0000    1.0000       100
+    triangle     1.0000    1.0000    1.0000       100
+      square     1.0000    1.0000    1.0000       100
+    pentagon     0.9802    0.9900    0.9851       100
+     hexagon     0.9899    0.9800    0.9849       100
+        star     1.0000    1.0000    1.0000       100
+
+    accuracy                         0.9950       600
+   macro avg     0.9950    0.9950    0.9950       600
+weighted avg     0.9950    0.9950    0.9950       600
