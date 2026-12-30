@@ -13,6 +13,12 @@ import numpy as np
 FOREGROUND_THRESHOLD = 30
 # Contours smaller than this (in pixels) are treated as noise.
 MIN_SHAPE_AREA = 300
+# Shadow removal, used only when the background is nearly white.
+WHITE_BACKGROUND = 230
+SHADOW_SATURATION = 45  # shadows are grey
+SHADOW_VALUE = 40  # ... but not black
+COLOURFUL_SATURATION = 100  # only clean objects more colourful than this
+SHADOW_SHARE = 0.02  # ignore the thin soft edge of a clean flat shape
 
 
 def create_mask(image):
@@ -28,7 +34,39 @@ def create_mask(image):
     background = np.median(border, axis=0)
 
     difference = np.abs(blurred.astype(np.int16) - background).max(axis=2)
-    return np.where(difference > FOREGROUND_THRESHOLD, 255, 0).astype(np.uint8)
+    mask = np.where(difference > FOREGROUND_THRESHOLD, 255, 0).astype(np.uint8)
+    if background.min() > WHITE_BACKGROUND:
+        mask = remove_shadows(blurred, mask)
+    return mask
+
+
+def remove_shadows(image, mask):
+    """Cut grey shadows off colourful objects photographed on white.
+
+    Grey or black shapes are left alone, because only objects that are mostly
+    colourful are changed.
+    """
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    saturation, value = hsv[:, :, 1], hsv[:, :, 2]
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cleaned = np.zeros_like(mask)
+
+    for contour in contours:
+        x, y, w, h = cv2.boundingRect(contour)
+        region = np.zeros((h, w), dtype=np.uint8)
+        cv2.drawContours(region, [contour], -1, 255, -1, offset=(-x, -y))
+        inside = region > 0
+        s, v = saturation[y:y + h, x:x + w], value[y:y + h, x:x + w]
+        shadow = inside & (s < SHADOW_SATURATION) & (v > SHADOW_VALUE)
+
+        if (np.median(s[inside]) > COLOURFUL_SATURATION
+                and shadow.sum() > SHADOW_SHARE * inside.sum()):
+            region[shadow] = 0
+            region = cv2.morphologyEx(region, cv2.MORPH_OPEN, kernel,
+                                      borderValue=0)
+        cleaned[y:y + h, x:x + w] |= region
+    return cleaned
 
 
 def find_shape_contours(image):

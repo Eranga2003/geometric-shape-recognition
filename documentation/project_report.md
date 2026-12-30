@@ -95,7 +95,8 @@ The same code (`preprocessing.py`) is used for training and prediction:
 2. The background colour is estimated from the image border.
 3. Pixels differing from it by more than 30 (on a 0-255 scale, strongest
    channel) are marked as shape.
-4. Outer contours of at least 300 pixels in area are kept.
+4. On a white background, grey shadows are removed from colourful objects.
+5. Outer contours of at least 300 pixels in area are kept.
 
 Using only outer contours means hollow and solid stars have the same outline.
 
